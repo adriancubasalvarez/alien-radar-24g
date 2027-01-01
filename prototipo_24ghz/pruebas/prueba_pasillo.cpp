@@ -149,6 +149,21 @@ int main()
         r.filtro = false; correr(r, t, 40, 1, 2, 2);
         COMPROBAR(r.brillo == 1 && r.oculto() < 0);         // sin filtro se ve todo
     }
+    {   // parque, 1-1-2027: se aleja hasta 6 m y el eco salta a 0,7 m. No se acerca nadie
+        for (float pausa : {0.0f, 0.9f}) {          // seguido, o mientras el punto se apaga
+            Rastro r; uint32_t t = 1000;
+            correr(r, t, 5, 1, 1, 6);
+            COMPROBAR(r.tendencia == 1 && r.metros > 5.2f);
+            if (pausa > 0) correr(r, t, pausa, 0, 0, 0);
+            bool acerca = false, medio = false;
+            for (int i = 0; i < 15; i++) {
+                correr(r, t, 0.1f, 1, 0.7f, 0.7f);
+                acerca |= r.tendencia == -1 || (r.hay_velocidad && r.velocidad < -0.5f);
+                medio |= r.metros > 0.9f && r.metros < 5;
+            }
+            COMPROBAR(!acerca && !medio && fabsf(r.metros - 0.7f) < 0.1f && r.frente <= r.metros);
+        }
+    }
     {   // último movimiento: tenue, mudo y se borra al minuto
         Rastro r; uint32_t t = 1000;
         correr(r, t, 2, 0, 0, 0); COMPROBAR(r.hace(t) < 0);

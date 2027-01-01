@@ -3,6 +3,9 @@
 #include <cmath>
 
 static const uint32_t MARGEN = 700;     // ms sin movimiento antes de darlo por parado
+/* Nadie recorre esto entre dos medidas: es otro eco (en el parque, con sensibilidad Alta, de 6 m a
+ * 0,7 m al perder a quien se alejaba). Se cambia de golpe: suavizarlo lo pintaba «acercándose» */
+static const float SALTO = 1.5f;        // m
 static const float APAGADO = 1500;      // ms que tarda en desaparecer
 /* Filtro. Ajustado con medidas/fase2: con estos valores oculta un 1 % del
  * movimiento de personas; con 0,6 m y 20 s ocultaba más de la mitad. */
@@ -69,6 +72,13 @@ void Rastro::medida(const Medida &m, uint32_t ms)
         std::sort(o, o + cuantas);
         destino = o[cuantas / 2];                       // la mediana quita los saltos sueltos
         if (cuantas == 1) metros = destino;
+        else if (brillo > 0 && fabsf(destino - metros) > SALTO) {
+            metros = destino;
+            frente = std::min(frente, metros);
+            en_historia = 0;
+            tendencia = 0;
+            hay_velocidad = false;
+        }
     }
     if (es_fijo(ms)) { parar(); return; }
     if (seguidas < (filtro ? 4 : 2)) return;            // una suelta no cuenta

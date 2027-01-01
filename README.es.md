@@ -35,7 +35,7 @@ Desenchufa antes el USB. Usa el conector marcado **UART**, no el I2C: ese no da 
 
 ## Opcional: una pequeña bocina (en pruebas)
 
-Se encaja sobre el radar para concentrar las ondas. **Aún no está medida** y falta comprobar el límite legal de potencia: solo pruebas cortas dentro de casa. [Cómo se hace](https://adriancubasalvarez.github.io/alien-radar-24g/instalar/) · [Plantilla de aluminio](docs/plantilla/plantilla-aluminio.pdf) · [Archivos](carcasa_ld2410c/README.md)
+Se encaja sobre el radar para concentrar las ondas. **Mejora la respuesta, no el alcance:** en un parque, sin ella el radar me siguió bien hasta unos 5 m; con ella, hasta 6 m, el límite del módulo. Fue un solo día, leyendo la pantalla y sin comprobar que la sensibilidad fuera la misma. Falta comprobar el límite legal de potencia: solo pruebas cortas. [Cómo se hace](https://adriancubasalvarez.github.io/alien-radar-24g/instalar/) · [Plantilla de aluminio](docs/plantilla/plantilla-aluminio.pdf) · [Archivos](carcasa_ld2410c/README.md)
 
 ![La bocina se encaja sobre el radar](docs/img/esquema-bocina.jpg)
 
