@@ -1,5 +1,11 @@
 # 3D-printed case · Carcasa impresa en 3D
 
+![Exploded view · Despiece](../docs/img/esquema-piezas.jpg)
+
+1 front · frontal, 2 tripod insert · casquillo, 3 speaker · altavoz, 4 board · placa, 5 back cover · tapa, 6 radar holder · soporte, 7 radar module · módulo, 8 frame · marco, A M3 × 5 mm, B M3 × 8 mm.
+
+**Step by step · Paso a paso:** [English](https://adriancubasalvarez.github.io/alien-radar-24g/install/) · [Español](https://adriancubasalvarez.github.io/alien-radar-24g/instalar/)
+
 Each part has the same name in `imprimir/` (3MF, to print), `stl/` and `step/` (to edit). PETG, 0.4 mm nozzle, 0.2 mm layers, printed as they open.
 Cada pieza tiene el mismo nombre en `imprimir/` (3MF, para imprimir), `stl/` y `step/` (para editar). PETG, boquilla de 0,4 mm, capas de 0,2 mm, tal como se abren.
 
