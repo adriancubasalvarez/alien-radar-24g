@@ -8,11 +8,13 @@ Apúntalo a una puerta: te avisa cuando algo se mueve al otro lado y a qué dist
 
 ![El radar ante una puerta cerrada, marcando 1,5 m en movimiento](docs/img/alien-radar-24g.jpg)
 
+**Mira el vídeo:** [cómo lo hice y cómo lo probé](https://youtu.be/NaYDv_piKj8) (en inglés).
+
 **Instálalo desde el navegador:** [adriancubasalvarez.github.io/alien-radar-24g](https://adriancubasalvarez.github.io/alien-radar-24g/instalar/) (Chrome o Edge en un ordenador).
 
 **¿Cómo funciona?** [La física, en palabras sencillas](FUNDAMENTOS.md).
 
-> **Estado: montado y funcionando.** Probado con dos puertas de interior: una con marco de madera y un panel que parece de plástico, y otra de madera. Detrás de la de madera, cerrada, detectó las tres pasadas que cronometré: muy pocas para prometer nada. Con esa puerta entornada, en ángulo, dejó de verme unos 17 segundos. Aún no he probado pladur ni ladrillo. El metal lo bloquea.
+> **Estado: montado y funcionando.** Probado con dos puertas de interior: una con marco de madera y un panel que parece de plástico, y otra de madera. Detrás de la de madera, cerrada, detectó las tres pasadas que cronometré, y en toda la prueba la tablet contó 6 de 7: muy pocas para prometer nada. Con esa puerta entornada, en ángulo, dejó de verme unos 17 segundos. Aún no he probado pladur ni ladrillo. El metal lo bloquea.
 
 Es el paso intermedio entre [Fresnel Guard](https://github.com/adriancubasalvarez/fresnel-guard), que necesita una placa a cada lado, y el radar de 360° que estoy planeando.
 

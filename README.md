@@ -8,11 +8,13 @@ Point it at a door: it tells you when something moves on the other side, and how
 
 ![The radar in front of a closed door, reading 1.5 m, moving](docs/img/alien-radar-24g.jpg)
 
+**Watch the video:** [how I built it and tested it](https://youtu.be/NaYDv_piKj8).
+
 **Install it from the browser:** [adriancubasalvarez.github.io/alien-radar-24g](https://adriancubasalvarez.github.io/alien-radar-24g/) (Chrome or Edge on a computer).
 
 **How does it work?** [The physics, in plain words](PHYSICS.md).
 
-> **Status: built and working.** Tested with two indoor doors: one has a wooden frame with a plastic-like panel, the other is wood. Behind the wooden one, closed, it caught the three passes I timed: too few to promise anything. With that door half-open, at an angle, it missed me for about 17 seconds. I have not tried plasterboard or brick yet. Metal stops it.
+> **Status: built and working.** Tested with two indoor doors: one has a wooden frame with a plastic-like panel, the other is wood. Behind the wooden one, closed, it caught the three passes I timed, and over the whole test the tablet counted 6 of 7: too few to promise anything. With that door half-open, at an angle, it missed me for about 17 seconds. I have not tried plasterboard or brick yet. Metal stops it.
 
 It is the step between [Fresnel Guard](https://github.com/adriancubasalvarez/fresnel-guard), which needs a board on each side, and the 360° radar I am planning.
 
