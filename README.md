@@ -25,7 +25,7 @@ It is the step between [Fresnel Guard](https://github.com/adriancubasalvarez/fre
 | Freenove FNK0104, "2.8 Inch IPS Touch" version | The speaker and the 4-wire cable come in the kit |
 | Hi-Link HLK-LD2410C | With the pins already soldered. The letter C matters. [Amazon US](https://link.amazon/B01Q9lWr2) (pack of 4, you only need one) · [Amazon Spain](https://link.amazon/B0f01hLg4) |
 | USB-C data cable | |
-| 3D-printed case | [Files, screws and tripod insert](carcasa_ld2410c/README.md) |
+| 3D-printed case | [Files, screws and tripod insert](carcasa_ld2410c/README.md) · [Print profile on MakerWorld](https://makerworld.com/en/models/3999253) |
 
 The Amazon links are affiliate links. As an Amazon Associate I earn from qualifying purchases.
 
