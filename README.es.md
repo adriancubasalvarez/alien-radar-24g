@@ -52,7 +52,7 @@ Se encaja sobre el radar para concentrar las ondas. **Aún no está medida** y f
 
 ## Qué no puede hacer
 
-Da una distancia: ni la dirección, ni cuántos son, ni quién. Puede activarlo una mascota, una cortina o un ventilador. Si las ondas rebotan, puede detectar tus propios movimientos. Es un aviso, **no una alarma de seguridad**. Úsalo en tu casa y avisa a quienes viven contigo.
+Da una distancia: ni la dirección, ni cuántos son, ni quién. Solo muestra lo que se mueve: si alguien se queda congelado, se calla, así que el silencio no significa que no haya nadie. Puede activarlo una mascota, una cortina o un ventilador. Si las ondas rebotan, puede detectar tus propios movimientos. Es un aviso, **no una alarma de seguridad**. Úsalo en tu casa y avisa a quienes viven contigo.
 
 No usa WiFi, no entra en tu red y no graba nada.
 

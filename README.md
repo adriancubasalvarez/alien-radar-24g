@@ -52,7 +52,7 @@ It plugs over the radar to focus the waves. **It is not measured yet**, and the 
 
 ## What it cannot do
 
-It gives a distance: not a direction, not how many people, and not who. A pet, a curtain or a fan can trigger it. If the waves bounce back, it can pick up your own movement. It is a notice, **not a security alarm**. Use it in your own home and tell the people you live with.
+It gives a distance: not a direction, not how many people, and not who. It only shows movement: if someone freezes, it goes quiet, so quiet does not mean nobody is there. A pet, a curtain or a fan can trigger it. If the waves bounce back, it can pick up your own movement. It is a notice, **not a security alarm**. Use it in your own home and tell the people you live with.
 
 It does not use Wi-Fi, join your network or record anything.
 
