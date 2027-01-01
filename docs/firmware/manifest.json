@@ -1,0 +1,17 @@
+{
+  "name": "Alien Radar 24G - Freenove",
+  "version": "0.1.0",
+  "new_install_prompt_erase": true,
+  "new_install_improv_wait_time": 0,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        { "path": "radar-bootloader.bin", "offset": 0 },
+        { "path": "radar-partitions.bin", "offset": 32768 },
+        { "path": "radar-otadata.bin", "offset": 57344 },
+        { "path": "radar-app.bin", "offset": 65536 }
+      ]
+    }
+  ]
+}

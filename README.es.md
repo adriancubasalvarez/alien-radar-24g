@@ -1,0 +1,67 @@
+# Alien Radar 24G
+
+**Un pequeño radar para tu escritorio**
+
+[English](README.md) · **Español**
+
+Apúntalo a una puerta: te avisa cuando algo se mueve al otro lado y a qué distancia. Es una placa Freenove con pantalla y un pequeño módulo de radar de 24 GHz. No hay que poner nada al otro lado.
+
+![El radar ante una puerta cerrada, marcando 1,5 m en movimiento](docs/img/alien-radar-24g.jpg)
+
+**Instálalo desde el navegador:** [adriancubasalvarez.github.io/alien-radar-24g](https://adriancubasalvarez.github.io/alien-radar-24g/instalar/) (Chrome o Edge en un ordenador).
+
+**¿Cómo funciona?** [La física, en palabras sencillas](FUNDAMENTOS.md).
+
+> **Estado: montado y funcionando.** Detecta movimiento detrás de la única puerta de interior que he probado (marco de madera y un panel que parece de plástico). No he probado pladur ni ladrillo, ni he contado cuántas veces falla.
+
+Es el paso intermedio entre [Fresnel Guard](https://github.com/adriancubasalvarez/fresnel-guard), que necesita una placa a cada lado, y el radar de 360° que estoy planeando.
+
+## Qué necesitas
+
+| Pieza | Notas |
+|---|---|
+| Freenove FNK0104, versión «2.8 Inch IPS Touch» | El altavoz y el cable de 4 hilos vienen en el kit |
+| Hi-Link HLK-LD2410C | Con los pines ya soldados. La letra C importa |
+| Cable USB-C de datos | |
+| Carcasa impresa en 3D | [Archivos, tornillos y casquillo de trípode](carcasa_ld2410c/README.md) |
+
+## Conexiones
+
+Desenchufa antes el USB. Usa el conector marcado **UART**, no el I2C: ese no da los 5 V que necesita el radar.
+
+![Conexiones](docs/img/cables-es.svg)
+
+## Pantallas
+
+| Clásico | Alien |
+|---|---|
+| ![Estilo clásico](docs/img/clasico-acerca-es.png) | ![Estilo alien](docs/img/alien-acerca-es.png) |
+
+- **Tocar el centro:** cambia el estilo.
+- **Sigilo:** sin sonido y con la pantalla oscurecida.
+- **Ajustes:** idioma (arranca en inglés), sonido, tono continuo cuando está muy cerca, aviso inicial, luz de color, filtro, brillo y el Bluetooth propio del módulo.
+- **Filtro:** oculta lo que se mueve siempre en el mismo sitio, como un ventilador.
+
+## Qué no puede hacer
+
+Da una distancia: ni la dirección, ni cuántos son, ni quién. Puede activarlo una mascota, una cortina o un ventilador. Si las ondas rebotan, puede detectar tus propios movimientos. Es un aviso, **no una alarma de seguridad**. Úsalo en tu casa y avisa a quienes viven contigo.
+
+No usa WiFi, no entra en tu red y no graba nada.
+
+## Compilarlo con PlatformIO
+
+    cd prototipo_24ghz
+    pio run -e freenove -t upload    compila y carga
+    pio run -e pc -t exec            prueba el lector del radar en el ordenador
+    pio run -e pc_pasillo -t exec    prueba y dibuja las pantallas en el ordenador
+
+## Apoya el proyecto
+
+Es gratis. Si te resulta útil, puedes [☕ invitarme a un café](https://buymeacoffee.com/adriancubas).
+
+## Licencias
+
+- **Código:** GPL-3.0, ver [`LICENSE`](LICENSE).
+- **Contenido** (textos, dibujos, fotos, sonidos y carcasa): CC BY-NC-SA 4.0, ver [`LICENSE-CONTENIDO.md`](LICENSE-CONTENIDO.md).
+
+Biblioteca de pantalla: [LovyanGFX](https://github.com/lovyan03/LovyanGFX). Instalador: [ESP Web Tools](https://esphome.github.io/esp-web-tools/). Controlador del ES8311: Espressif (Apache-2.0).

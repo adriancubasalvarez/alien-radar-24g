@@ -1,0 +1,69 @@
+# Alien Radar 24G
+
+**A small radar for your desk**
+
+**English** · [Español](README.es.md)
+
+Point it at a door: it tells you when something moves on the other side, and how far away. It is a Freenove board with a screen plus a small 24 GHz radar module. Nothing to place on the other side.
+
+![The radar in front of a closed door, reading 1.5 m, moving](docs/img/alien-radar-24g.jpg)
+
+**Install it from the browser:** [adriancubasalvarez.github.io/alien-radar-24g](https://adriancubasalvarez.github.io/alien-radar-24g/) (Chrome or Edge on a computer).
+
+**How does it work?** [The physics, in plain words](PHYSICS.md).
+
+> **Status: built and working.** It detects movement behind the one indoor door I have tried (wooden frame, plastic-like panel). Plasterboard and brick are not tested, and I have not counted how often it misses.
+
+It is the step between [Fresnel Guard](https://github.com/adriancubasalvarez/fresnel-guard), which needs a board on each side, and the 360° radar I am planning.
+
+## What you need
+
+| Part | Notes |
+|---|---|
+| Freenove FNK0104, "2.8 Inch IPS Touch" version | The speaker and the 4-wire cable come in the kit |
+| Hi-Link HLK-LD2410C | With the pins already soldered. The letter C matters |
+| USB-C data cable | |
+| 3D-printed case | [Files, screws and tripod insert](carcasa_ld2410c/README.md) |
+
+## Wiring
+
+Unplug the USB cable first. Use the connector marked **UART**, not I2C: that one does not give the 5 V the radar needs.
+
+![Wiring](docs/img/cables-en.svg)
+
+## Screens
+
+| Classic | Alien |
+|---|---|
+| ![Classic look](docs/img/clasico-acerca-en.png) | ![Alien look](docs/img/alien-acerca-en.png) |
+
+- **Tap the middle:** changes the look.
+- **Stealth:** no sound and a dimmed screen.
+- **Settings:** language (English by default, or Spanish), sound, steady tone when very close, start alert, colour light, filter, brightness and the radar module's own Bluetooth.
+- **Filter:** hides what keeps moving in the same spot, such as a fan.
+
+## What it cannot do
+
+It gives a distance: not a direction, not how many people, and not who. A pet, a curtain or a fan can trigger it. If the waves bounce back, it can pick up your own movement. It is a notice, **not a security alarm**. Use it in your own home and tell the people you live with.
+
+It does not use Wi-Fi, join your network or record anything.
+
+## Build it with PlatformIO
+
+    cd prototipo_24ghz
+    pio run -e freenove -t upload    builds and uploads
+    pio run -e pc -t exec            tests the radar reader on the computer
+    pio run -e pc_pasillo -t exec    tests and draws the screens on the computer
+
+The source code comments are in Spanish.
+
+## Support the project
+
+It is free. If you find it useful, you can [☕ buy me a coffee](https://buymeacoffee.com/adriancubas).
+
+## Licenses
+
+- **Code:** GPL-3.0, see [`LICENSE`](LICENSE).
+- **Content** (texts, drawings, photos, sounds and case): CC BY-NC-SA 4.0, see [`LICENSE-CONTENIDO.md`](LICENSE-CONTENIDO.md).
+
+Display library: [LovyanGFX](https://github.com/lovyan03/LovyanGFX). Installer: [ESP Web Tools](https://esphome.github.io/esp-web-tools/). ES8311 driver: Espressif (Apache-2.0).

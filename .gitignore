@@ -1,0 +1,37 @@
+# Solo se publica lo que está en esta lista; lo demás es material local
+/*
+!/.gitignore
+!/.gitattributes
+!/.github/
+!/README.md
+!/README.es.md
+!/PHYSICS.md
+!/FUNDAMENTOS.md
+!/LICENSE
+!/LICENSE-CONTENIDO.md
+!/docs/
+!/prototipo_24ghz/
+!/carcasa_ld2410c/
+
+/docs/*
+!/docs/.nojekyll
+!/docs/index.html
+!/docs/install/
+!/docs/instalar/
+!/docs/img/
+!/docs/firmware/
+
+.pio/
+__pycache__/
+/prototipo_24ghz/medidas/
+/prototipo_24ghz/herramientas/
+/prototipo_24ghz/pruebas/salida/
+
+# Carcasa: la bocina está sin medir y no se publica todavía
+/carcasa_ld2410c/*
+!/carcasa_ld2410c/README.md
+!/carcasa_ld2410c/imprimir/
+!/carcasa_ld2410c/stl/
+!/carcasa_ld2410c/step/
+*bocina*
+/carcasa_ld2410c/step/conjunto_completo.step
