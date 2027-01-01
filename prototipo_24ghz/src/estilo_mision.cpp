@@ -172,23 +172,24 @@ static void decimal(char *t, size_t n, const char *formato, float v)
     poner_coma(t);
 }
 
-static void panel(LGFX_Sprite &s, const Rastro &r)
+static void panel(LGFX_Sprite &s, const Rastro &r, int hace)
 {
     const bool hay = r.brillo > 0;
     const int x = PANEL + 10;
-    const uint32_t c = hay ? color(BLANCO, 0.2f + 0.8f * r.brillo) : color(GRIS, 0.6f);
+    const bool antes = hace >= 0;               // en tenue, lo último que se movió
+    const uint32_t c = hay ? color(BLANCO, 0.2f + 0.8f * r.brillo) : color(GRIS, antes ? 0.75f : 0.6f);
     char t[16] = "--";
     s.setTextDatum(top_left);
     s.setFont(&fonts::DejaVu12);
     s.setTextColor(color(GRIS));
-    s.drawString(txt("DISTANCIA", "RANGE"), x, 30);
-    s.drawString(txt("VELOCIDAD", "SPEED"), x, 90);
+    s.drawString(antes ? txt("ULTIMA", "LAST") : txt("DISTANCIA", "RANGE"), x, 30);
+    s.drawString(antes ? txt("HACE", "TIME AGO") : txt("VELOCIDAD", "SPEED"), x, 90);
     s.drawString(txt("ECO", "ECHO"), x, 138);
     s.setTextColor(c);
-    if (hay) decimal(t, sizeof t, "%.1f", r.metros);
+    if (hay || antes) decimal(t, sizeof t, "%.1f", hay ? r.metros : r.ultimo);
     s.setFont(&fonts::DejaVu40);
     s.drawString(t, x - 2, 42);
-    if (hay) {
+    if (hay || antes) {
         s.setFont(&fonts::DejaVu18);
         s.drawString("m", x + 73, 59);
     }
@@ -196,6 +197,7 @@ static void panel(LGFX_Sprite &s, const Rastro &r)
     strcpy(t, "--");
     const bool con_velocidad = hay && r.hay_velocidad;
     if (con_velocidad) decimal(t, sizeof t, "%+.1f", fabsf(r.velocidad) < 0.05f ? 0.0f : r.velocidad);
+    if (antes) snprintf(t, sizeof t, "%d s", hace);
     s.setFont(&fonts::DejaVu18);
     s.drawString(t, x, 104);
     if (con_velocidad) {
@@ -216,7 +218,8 @@ void dibujar_mision(LGFX_Sprite &s, const Rastro &r, uint32_t ms)
 {
     memcpy(s.getBuffer(), fondo.getBuffer(), W * H * 2);
     if (r.brillo > 0) objetivo(s, r, ms);
-    panel(s, r);
+    const int hace = r.hace(ms);
+    panel(s, r, hace);
 
     /* Tiempo desde el encendido */
     char t[16];
@@ -240,6 +243,10 @@ void dibujar_mision(LGFX_Sprite &s, const Rastro &r, uint32_t ms)
     if (r.brillo > 0) {
         const int x = regla_x(std::min(r.metros, FONDO));
         s.fillTriangle(x, 215, x - 5, 206, x + 5, 206, color(VERDE, r.brillo));
+    }
+    if (hace >= 0) {
+        const int x = regla_x(std::min(r.ultimo, FONDO));
+        s.fillTriangle(x, 215, x - 5, 206, x + 5, 206, color(VERDE, 0.38f));
     }
     if (r.oculto() >= 0) {                      // lo que oculta el filtro: hueca y tenue
         const int x = regla_x(std::min(r.oculto(), FONDO));

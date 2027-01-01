@@ -46,3 +46,5 @@ private:
 /** Prepara una orden sin parámetros o con uno de 2 bytes. Devuelve su tamaño. */
 size_t preparar_orden(uint8_t *salida, uint8_t orden);
 size_t preparar_orden(uint8_t *salida, uint8_t orden, uint16_t valor);
+/** Con tres parámetros numerados de 4 bytes (órdenes 0x60 y 0x64). Ocupa 30 bytes. */
+size_t preparar_orden(uint8_t *salida, uint8_t orden, uint32_t a, uint32_t b, uint32_t c);

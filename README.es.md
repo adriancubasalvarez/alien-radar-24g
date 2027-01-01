@@ -47,8 +47,11 @@ Se encaja sobre el radar para concentrar las ondas. **Aún no está medida** y f
 
 - **Tocar el centro:** cambia el estilo.
 - **Sigilo:** sin sonido y con la pantalla oscurecida.
+- **Último movimiento:** si todo se para, queda en tenue durante un minuto, con la distancia y el tiempo que ha pasado.
 - **Ajustes:** idioma (arranca en inglés), sonido, tono continuo cuando está muy cerca, aviso inicial, luz de color, filtro, brillo y el Bluetooth propio del módulo.
 - **Filtro:** oculta lo que se mueve siempre en el mismo sitio, como un ventilador.
+- **Sensibilidad y alcance:** Baja, Normal o Alta, y 2, 3, 4 o 6 m. El módulo los recuerda. Normal y 6 m son los valores de fábrica.
+- **Última sesión y récord:** cuánto tiempo estuvo encendido. Sirve para saber cuánto dura una power bank.
 
 ## Qué no puede hacer
 

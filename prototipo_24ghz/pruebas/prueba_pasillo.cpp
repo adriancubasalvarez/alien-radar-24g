@@ -148,6 +148,26 @@ int main()
         r.filtro = false; correr(r, t, 40, 1, 2, 2);
         COMPROBAR(r.brillo == 1 && r.oculto() < 0);         // sin filtro se ve todo
     }
+    {   // último movimiento: tenue, mudo y se borra al minuto
+        Rastro r; uint32_t t = 1000;
+        correr(r, t, 2, 0, 0, 0); COMPROBAR(r.hace(t) < 0);
+        correr(r, t, 3, 1, 3.0f, 2.7f); COMPROBAR(r.hace(t) < 0);
+        correr(r, t, 1, 2, 2.7f, 2.7f); COMPROBAR(r.hace(t) < 0 && r.brillo > 0);
+        COMPROBAR(correr(r, t, 11.5f, 2, 2.7f, 2.7f).pings == 0);
+        COMPROBAR(r.hace(t) == 12 && fabsf(r.ultimo - 2.7f) < 0.15f && r.sonido(t) == CALLAR);
+        foto(r, 2, t, "8_ultimo");
+        Rastro z = r; z.avanzar(t + 1500); COMPROBAR(z.estado == SIN_DATOS && z.hace(t + 1500) < 0);
+        correr(r, t, 47, 0, 0, 0); COMPROBAR(r.hace(t) >= 58);
+        correr(r, t, 3, 0, 0, 0); COMPROBAR(r.hace(t) < 0);
+    }
+    {   // alcance: lo que está más lejos no cuenta
+        Rastro r; r.alcance = 2; uint32_t t = 1000;
+        correr(r, t, 1, 0, 0, 0);
+        COMPROBAR(correr(r, t, 5, 1, 3, 3).pings == 0 && r.brillo == 0 && r.estado == SIN_MOVIMIENTO && r.hace(t) < 0);
+        correr(r, t, 2, 1, 1.5f, 1.5f); COMPROBAR(r.estado == MOVIMIENTO && fabsf(r.metros - 1.5f) < 0.1f);
+        correr(r, t, 3, 1, 3, 3); COMPROBAR(r.brillo == 0);
+        r.alcance = 0; correr(r, t, 2, 1, 5, 5); COMPROBAR(r.estado == MOVIMIENTO);
+    }
     {   // luz
         Rastro r; Ajustes a; a.led = 3; uint32_t t = 3000;
         r.avanzar(t);
@@ -211,12 +231,27 @@ int main()
         Ajustes a; bool en = false; Rastro r;
         COMPROBAR(boton_en(30, 10, false) == SIGILO && boton_en(230, 10, false) == AJUSTES && boton_en(300, 10, false) == VOLUMEN && boton_en(160, 120, false) == ESTILO);
         COMPROBAR(!pulsar(AJUSTES, a, en) && en);
-        const Boton filas[8] = {VOLUMEN, TONO, AVISO, LED, FILTRO, ESTILO, BRILLO, BLUETOOTH};
-        for (int i = 0; i < 8; i++) COMPROBAR(boton_en(240, 36 + i % 4 * 41 + 18, true, i / 4) == filas[i] && boton_en(40, 36 + i % 4 * 41 + 18, true, i / 4) == NINGUNO);
+        const Boton filas[12] = {VOLUMEN, TONO, AVISO, LED, FILTRO, ESTILO, BRILLO, BLUETOOTH, SENSIBILIDAD, ALCANCE, SESION, RECORD};
+        for (int i = 0; i < 12; i++) COMPROBAR(boton_en(240, 36 + i % 4 * 41 + 18, true, i / 4) == filas[i] && boton_en(40, 36 + i % 4 * 41 + 18, true, i / 4) == NINGUNO);
         COMPROBAR(boton_en(240, 218, true, 0) == PAGINA && boton_en(240, 218, true, 1) == PAGINA);
         COMPROBAR(!pulsar(PAGINA, a, en) && a.pagina == 1);
         for (int b = -1; b < 3; b++) { a.bluetooth = b; dibujar_pasillo(s, r, a, en, 5000); guardar(s, "bt" + std::to_string(b + 1)); }
         a.ingles = false; a.bluetooth = 1; dibujar_pasillo(s, r, a, en, 5000); guardar(s, "es_bt"); a.ingles = true;
+        pulsar(PAGINA, a, en); COMPROBAR(a.pagina == 2);
+        for (int i = 0; i < 2; i++) {
+            const char *const n = i ? "es_mas" : "mas";
+            a.ingles = !i; a.modulo = 1; a.ultima = a.record = 0; a.borrando = false;
+            dibujar_pasillo(s, r, a, en, 5000); guardar(s, std::string(n) + "1");
+            a.modulo = 2; a.ultima = 462; a.record = 59999; a.sensibilidad = 2; a.alcance = 0;
+            dibujar_pasillo(s, r, a, en, 5000); guardar(s, std::string(n) + "2");
+            a.modulo = -1; a.ultima = 45; a.record = 462; a.sensibilidad = 1; a.alcance = 3;
+            COMPROBAR(!pulsar(RECORD, a, en) && a.borrando && a.record == 462);
+            dibujar_pasillo(s, r, a, en, 5000); guardar(s, std::string(n) + "3");
+        }
+        a.ingles = true;
+        pulsar(SESION, a, en); COMPROBAR(!a.borrando);      // otro toque lo cancela
+        COMPROBAR(!pulsar(RECORD, a, en) && a.record == 462 && pulsar(RECORD, a, en) && a.record == 0 && !a.borrando);
+        COMPROBAR(!pulsar(RECORD, a, en) && !a.borrando);   // nada que borrar
         pulsar(PAGINA, a, en); COMPROBAR(a.pagina == 0);
         pulsar(PAGINA, a, en); pulsar(VOLVER, a, en); pulsar(AJUSTES, a, en); COMPROBAR(a.pagina == 0 && en);
         dibujar_pasillo(s, r, a, en, 5000); guardar(s, "ajustes");
@@ -230,7 +265,7 @@ int main()
         pulsar(SIGILO, a, en);
         COMPROBAR(a.volumen_real() == antes.volumen && a.brillo_real() == antes.brillo_real());
         for (int i = 0; i < 12; i++) for (Boton b : filas) pulsar(b, a, en);     // doce vueltas: todo vuelve a su sitio
-        COMPROBAR(a.volumen == antes.volumen && a.tono == antes.tono && a.aviso == antes.aviso && a.estilo == antes.estilo && a.brillo == antes.brillo && a.filtro == antes.filtro && a.led == antes.led);
+        COMPROBAR(a.volumen == antes.volumen && a.tono == antes.tono && a.aviso == antes.aviso && a.estilo == antes.estilo && a.brillo == antes.brillo && a.filtro == antes.filtro && a.led == antes.led && a.sensibilidad == antes.sensibilidad && a.alcance == antes.alcance);
         COMPROBAR(boton_en(260, 15, true) == VOLVER && !pulsar(VOLVER, a, en) && !en);
         uint32_t t = 1000; r.tono_desde = 0;
         correr(r, t, 2, 1, 0.2f, 0.2f);

@@ -20,6 +20,7 @@ public:
     bool filtro = false;
     bool fijo = false;                  // ahora mismo se está ocultando algo así
     float oculto() const { return filtro && fijo ? ancla : -1; }    // metros de lo que oculta el filtro; -1 si nada
+    float alcance = 0;                  // metros; no cuenta lo que pase de aquí. 0 = sin límite
     float tono_desde = 0.5f;            // metros; 0 = sin tono continuo
     bool continuo = false;              // tan cerca que los pings se unen en un tono
     /* Fuerza del sonido, de 0 a 1: lejos tenue, cerca fuerte (3 dB por metro) */
@@ -37,6 +38,10 @@ public:
     bool hay_velocidad = false;         // hace falta un segundo de movimiento
     int eco = 0;                        // fuerza de la señal que da el módulo, 0 a 100
     int tendencia = 0;                  // -1 se acerca, +1 se aleja
+    /* Último movimiento visto: no dice que siga ahí. Segundos que hace, o -1 si no toca enseñarlo */
+    static const int RECUERDO = 60;
+    int hace(uint32_t ms) const;
+    float ultimo = 0;                   // metros
     Huella huellas[HUELLAS] = {};       // ms = 0: hueco vacío
 
 private:

@@ -1,15 +1,17 @@
 /** El pasillo: radar de presencia (LD2410C) en la Freenove FNK0104.
- *  Del módulo solo cambia, si se pide en Ajustes, su Bluetooth. El WiFi y el Bluetooth de la placa no se usan.
+ *  Del módulo solo cambia su Bluetooth, si se pide en Ajustes, y su sensibilidad y alcance, si no son los de Ajustes. El WiFi y el Bluetooth de la placa no se usan.
  *
  *  Por USB:  D,ms,estado,mov_cm,mov_energia,quieto_cm,quieto_energia,deteccion_cm
  *            E,ms,buenas,danadas,sueltos,hueco_max_ms       (cada 5 s)
  *            I,texto                                         (información)
- *  Teclas: ? lee versión y ajustes del módulo, s sigilo, e estilo, a abre y cierra Ajustes, f filtro, l luz, i idioma, b Bluetooth del módulo. */
+ *  Teclas: ? lee versión y ajustes del módulo, s sigilo, e estilo, a abre y cierra Ajustes, f filtro, l luz, i idioma, b Bluetooth del módulo,
+ *          n sensibilidad, m alcance. */
 #include <Arduino.h>
 #include <Preferences.h>
 #include <Wire.h>
 #include "ld2410c.h"
 #include "luz.h"
+#include "modulo.h"
 #include "pasillo.h"
 #include "rastro.h"
 #include "sonido.h"
@@ -57,6 +59,7 @@ static LectorLD2410C lector;
 static Rastro rastro;
 static Preferences guardado;
 static Ajustes ajustes;
+static AjustadorModulo modulo;
 static bool en_ajustes = false;
 static bool hay_lienzo = false, suena = false;
 static uint32_t ultima_ms = 0, hueco_max = 0, bytes_recibidos = 0, fotogramas = 0, pings = 0, us_dibujo = 0;
@@ -90,6 +93,7 @@ static void atender_radar()
                               m.mov_energia, m.quieto_cm, m.quieto_energia, m.deteccion_cm);
             } else {
                 const Respuesta &r = lector.respuesta;
+                modulo.respuesta(r);
                 if (r.orden == 0xA5) {                    // con el Bluetooth apagado da siempre esta dirección
                     static const uint8_t APAGADO[6] = {0x08, 0x05, 0x04, 0x03, 0x02, 0x01};
                     leido_bt = !r.correcta || r.largo < 6 ? -1 : memcmp(r.datos, APAGADO, 6) != 0;
@@ -144,6 +148,7 @@ static void aplicar()
     sonido_volumen(ajustes.volumen_real());
     rastro.tono_desde = ajustes.tono_desde();
     rastro.filtro = ajustes.filtro;
+    rastro.alcance = ajustes.alcance_m();
 }
 
 /* Bluetooth del módulo, paso a paso para no parar la pantalla ni el sonido.
@@ -182,14 +187,58 @@ static void atender_bluetooth(uint32_t ahora)
     t_bt = ahora + espera;
 }
 
+/* Sensibilidad y alcance. No se mezcla con el cambio de Bluetooth */
+static void atender_modulo(uint32_t ahora)
+{
+    if (paso_bt < 0) {
+        uint8_t o[32];
+        const bool antes = modulo.ocupado();
+        const size_t n = modulo.avanzar(ahora, o);
+        if (n) Serial1.write(o, n);
+        if (antes && !modulo.ocupado()) {
+            ultima_ms = 0;                     // esta pausa no cuenta como pérdida
+            hueco_max = 0;
+            decir("I,sensibilidad %d, alcance %d: %s, %d cambios\n", ajustes.sensibilidad, ajustes.alcance,
+                  modulo.resultado == 1 ? "confirmados" : modulo.resultado == 2 ? "se repite" : "sin confirmar", modulo.escritas);
+        }
+    }
+    ajustes.modulo = modulo.resultado;
+}
+
+/* Cuánto dura encendido (sirve para medir una batería). Se apunta cada minuto;
+ * al encender, lo apuntado pasa a ser la última sesión. Menos de un minuto no cuenta */
+static void leer_sesion()
+{
+    ajustes.ultima = guardado.getUInt("ultima", 0);
+    ajustes.record = guardado.getUInt("record", 0);
+    const uint32_t s = guardado.getUInt("sesion", 0);
+    if (!s) return;
+    ajustes.ultima = s;
+    guardado.putUInt("ultima", s);
+    if (s > ajustes.record) guardado.putUInt("record", ajustes.record = s);
+    guardado.putUInt("sesion", 0);
+}
+
+static void apuntar_sesion()
+{
+    static uint32_t apuntado = 0;
+    const uint32_t minutos = (uint32_t)(esp_timer_get_time() / 60000000);
+    if (minutos == apuntado) return;
+    apuntado = minutos;
+    guardado.putUInt("sesion", minutos);
+}
+
 static void accionar(Boton b)
 {
+    if (b == BLUETOOTH && modulo.ocupado()) return;
     if (b == BLUETOOTH) {
         if (ajustes.bluetooth != 2) pedir_bluetooth(ajustes.bluetooth < 0 ? -1 : !ajustes.bluetooth);
         return;
     }
     if (!pulsar(b, ajustes, en_ajustes)) return;
     aplicar();
+    if (b == SENSIBILIDAD || b == ALCANCE) modulo.pedir(ajustes.sensibilidad, ajustes.alcance, millis());
+    if (b == RECORD) guardado.putUInt("record", ajustes.record);
     if (b == VOLUMEN) sonido_ping(1, 1);           // muestra cómo suena
     if (b == AVISO && ajustes.aviso) sonido_aparece(1);
     guardado.putBool("ingles", ajustes.ingles);
@@ -200,6 +249,8 @@ static void accionar(Boton b)
     guardado.putInt("brillo", ajustes.brillo);
     guardado.putBool("filtro", ajustes.filtro);
     guardado.putInt("led", ajustes.led);
+    guardado.putInt("sensib", ajustes.sensibilidad);
+    guardado.putInt("alcance", ajustes.alcance);
     guardado.putBool("sigilo", ajustes.sigilo);
 }
 
@@ -215,6 +266,9 @@ static void leer_ajustes()
     ajustes.filtro = guardado.getBool("filtro", true);
     ajustes.led = constrain(guardado.getInt("led", 1), 0, 3);
     ajustes.sigilo = guardado.getBool("sigilo", false);
+    ajustes.sensibilidad = constrain(guardado.getInt("sensib", 1), 0, 2);
+    ajustes.alcance = constrain(guardado.getInt("alcance", 3), 0, 3);
+    leer_sesion();
 }
 
 /* Solo se manda al LED cuando cambia */
@@ -308,15 +362,23 @@ void loop()
     sonido_tono(rastro.nivel_tono());
     atender_led(ahora);
     static bool preguntado = false;
-    if (!preguntado && lector.buenas > 10) { preguntado = true; pedir_bluetooth(-1); }
+    if (!preguntado && lector.buenas > 10) {
+        preguntado = true;
+        pedir_bluetooth(-1);
+        modulo.pedir(ajustes.sensibilidad, ajustes.alcance, ahora);
+    }
     atender_bluetooth(ahora);
+    atender_modulo(ahora);
+    apuntar_sesion();
     if (ahora - t_dedo >= 40) { t_dedo = ahora; atender_dedo(); }
     if (Serial.available()) switch (Serial.read()) {
-    case '?': preguntar(); break;
+    case '?': if (paso_bt < 0 && !modulo.ocupado()) preguntar(); break;
     case 's': accionar(SIGILO); break;
     case 'b': accionar(BLUETOOTH); break;
     case 'i': accionar(IDIOMA); break;
     case 'f': accionar(FILTRO); break;
+    case 'n': accionar(SENSIBILIDAD); break;
+    case 'm': accionar(ALCANCE); break;
     case 'l': accionar(LED); break;
     case 'e': accionar(ESTILO); break;
     case 'a': accionar(en_ajustes ? VOLVER : AJUSTES); break;
@@ -345,6 +407,8 @@ void loop()
                       en_ajustes ? "abiertos" : "cerrados");
         const Luz l = luz_led(rastro, ajustes, ahora);
         decir("I,idioma %s, filtro %s%s, luz %d (%u %u %u)\n", ajustes.ingles ? "en" : "es", ajustes.filtro ? "si" : "no", rastro.fijo ? " (algo fijo)" : "", ajustes.led, l.r, l.g, l.b);
+        decir("I,sensibilidad %d, alcance %d (%d), ultima sesion %lu min, record %lu min\n", ajustes.sensibilidad, ajustes.alcance, ajustes.modulo,
+              (unsigned long)ajustes.ultima, (unsigned long)ajustes.record);
         if (!lector.buenas) decir("I,sin medidas; bytes recibidos: %lu\n", (unsigned long)bytes_recibidos);
         t_resumen = ahora;
         hueco_max = 0;

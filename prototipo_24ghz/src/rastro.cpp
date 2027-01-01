@@ -50,7 +50,7 @@ void Rastro::medida(const Medida &m, uint32_t ms)
             t_final = ms;
         }
     };
-    if (!(m.estado & 1)) {
+    if (!(m.estado & 1) || (alcance > 0 && m.mov_cm > alcance * 100)) {
         seguidas = 0;
         if (ms - t_visto > 5000) fijo = false;
         parar();
@@ -103,6 +103,7 @@ void Rastro::avanzar(uint32_t ms)
 
     metros += (destino - metros) * (1 - expf(-(float)dt / 300.0f));
     frente = std::min(metros, frente + dt * 0.0035f);       // se enciende a 3,5 m/s
+    ultimo = metros;
     if (ms - t_historia >= 100) {
         t_historia = ms;
         for (int i = 10; i > 0; i--) historia[i] = historia[i - 1];
@@ -119,6 +120,13 @@ void Rastro::avanzar(uint32_t ms)
         huellas[pos_huella] = {metros, ms};
         pos_huella = (pos_huella + 1) % HUELLAS;
     }
+}
+
+int Rastro::hace(uint32_t ms) const
+{
+    if (!hubo_mov || estado != SIN_MOVIMIENTO || brillo > 0 || oculto() >= 0) return -1;
+    const uint32_t s = (ms - t_mov) / 1000;
+    return s <= (uint32_t)RECUERDO ? (int)s : -1;
 }
 
 Sonido Rastro::sonido(uint32_t ms)

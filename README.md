@@ -47,8 +47,11 @@ It plugs over the radar to focus the waves. **It is not measured yet**, and the 
 
 - **Tap the middle:** changes the look.
 - **Stealth:** no sound and a dimmed screen.
+- **Last movement:** when everything stops, it stays dim for a minute, with the distance and how long ago it was.
 - **Settings:** language (English by default, or Spanish), sound, steady tone when very close, start alert, colour light, filter, brightness and the radar module's own Bluetooth.
 - **Filter:** hides what keeps moving in the same spot, such as a fan.
+- **Sensitivity and range:** Low, Normal or High, and 2, 3, 4 or 6 m. The module remembers them. Normal and 6 m are the factory values.
+- **Last session and longest:** how long it stayed on. Handy to find out how long a power bank lasts.
 
 ## What it cannot do
 

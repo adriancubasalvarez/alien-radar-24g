@@ -17,7 +17,8 @@ static const Estilo TABLA[ESTILOS] = {
 static const uint32_t FONDO = lgfx::color888(2, 9, 6), CAJA = lgfx::color888(14, 36, 26), BORDE = lgfx::color888(48, 116, 84);
 static const uint32_t GRIS = lgfx::color888(126, 176, 148), BLANCO = lgfx::color888(236, 255, 240), VERDE = lgfx::color888(70, 255, 100);
 static const int FILA0 = 36, PASO = 41, FILAS = 4;      // filas por página; la quinta cambia de página
-static const Boton FILA[2][FILAS] = {{VOLUMEN, TONO, AVISO, LED}, {FILTRO, ESTILO, BRILLO, BLUETOOTH}};
+static const int PAGINAS = 3;
+static const Boton FILA[PAGINAS][FILAS] = {{VOLUMEN, TONO, AVISO, LED}, {FILTRO, ESTILO, BRILLO, BLUETOOTH}, {SENSIBILIDAD, ALCANCE, SESION, RECORD}};
 
 bool preparar_pasillo()
 {
@@ -46,10 +47,20 @@ static void barra(LGFX_Sprite &s, const Ajustes &a)
     for (int i = 0; i < 3; i++) s.fillRect(298 + i * 5, 14 - i * 3, 3, 4 + i * 3, i < v ? c : CAJA);
 }
 
+/* 462 -> "7 h 42 min" */
+static void duracion(char *t, size_t n, uint32_t minutos)
+{
+    if (!minutos) snprintf(t, n, "--");
+    else if (minutos < 60) snprintf(t, n, "%u min", (unsigned)minutos);
+    else snprintf(t, n, "%u h %u min", (unsigned)(minutos / 60), (unsigned)(minutos % 60));
+}
+
 static void pantalla_ajustes(LGFX_Sprite &s, const Ajustes &a)
 {
     static const char *const NIVELES[2][4] = {{"NO", "BAJO", "MEDIO", "ALTO"}, {"OFF", "LOW", "MEDIUM", "HIGH"}};
     static const char *const TONO_A[2][4] = {{"NO", "A 0,5 m", "A 1,0 m", "A 1,5 m"}, {"OFF", "AT 0.5 m", "AT 1.0 m", "AT 1.5 m"}};
+    static const char *const SENS[2][3] = {{"BAJA", "NORMAL", "ALTA"}, {"LOW", "NORMAL", "HIGH"}};
+    static const char *const METROS[4] = {"2 m", "3 m", "4 m", "6 m"};
     const char *const *NIVEL = NIVELES[en_ingles];
     const char *const SIGILOSO = txt("SIGILO", "STEALTH"), *const SI = txt("SI", "ON"), *const NO = txt("NO", "OFF");
     s.fillScreen(FONDO);
@@ -62,6 +73,8 @@ static void pantalla_ajustes(LGFX_Sprite &s, const Ajustes &a)
     boton(s, 214, 3, 98, 27, txt("VOLVER", "BACK"), false);
     for (int i = 0; i < FILAS; i++) {
         const char *rotulo = "", *valor = "";
+        char t[24];
+        bool caja = true;                           // false: solo informa
         bool cerrado = false;                       // lo manda el sigilo
         switch (FILA[a.pagina][i]) {
         case VOLUMEN: rotulo = txt("Sonido", "Sound"); valor = NIVEL[a.volumen]; cerrado = a.sigilo; break;
@@ -72,6 +85,21 @@ static void pantalla_ajustes(LGFX_Sprite &s, const Ajustes &a)
         case ESTILO:  rotulo = txt("Estilo", "Style"); valor = txt(TABLA[a.estilo].es, TABLA[a.estilo].en); break;
         case BRILLO:  rotulo = txt("Brillo", "Brightness"); valor = NIVEL[a.brillo + 1]; cerrado = a.sigilo; break;
         case BLUETOOTH: rotulo = "Bluetooth"; valor = a.bluetooth == 1 ? SI : a.bluetooth == 0 ? NO : a.bluetooth == 2 ? "..." : "?"; break;
+        case SENSIBILIDAD: case ALCANCE: {
+            const bool es_sens = FILA[a.pagina][i] == SENSIBILIDAD;
+            rotulo = es_sens ? txt("Sensibilidad", "Sensitivity") : txt("Alcance", "Range");
+            /* Con «?», el módulo no lo ha confirmado */
+            snprintf(t, sizeof t, "%s%s", es_sens ? SENS[en_ingles][a.sensibilidad] : METROS[a.alcance], a.modulo == 2 ? "..." : a.modulo < 0 ? " ?" : "");
+            valor = t;
+            break;
+        }
+        case SESION:  rotulo = txt("Ultima sesion", "Last session"); duracion(t, sizeof t, a.ultima); valor = t; caja = false; break;
+        case RECORD:
+            rotulo = txt("Record", "Longest");
+            if (a.borrando) snprintf(t, sizeof t, "%s", txt("BORRAR?", "ERASE?")); else duracion(t, sizeof t, a.record);
+            valor = t;
+            caja = a.record > 0;
+            break;
         default: break;
         }
         const int y = FILA0 + i * PASO;
@@ -79,14 +107,17 @@ static void pantalla_ajustes(LGFX_Sprite &s, const Ajustes &a)
         s.setTextDatum(middle_left);
         s.setTextColor(GRIS);
         s.drawString(rotulo, 12, y + 18);
-        boton(s, 180, y + 2, 132, 33, cerrado ? SIGILOSO : valor, cerrado);
+        if (caja) boton(s, 180, y + 2, 132, 33, cerrado ? SIGILOSO : valor, cerrado);
+        else { s.setTextDatum(middle_center); s.setTextColor(BLANCO); s.drawString(valor, 246, y + 18); }
     }
     const int y = FILA0 + FILAS * PASO;
     s.drawFastHLine(0, y - 2, 320, CAJA);
     s.setTextDatum(middle_left);
     s.setTextColor(GRIS);
-    s.drawString(a.pagina ? "2 / 2" : "1 / 2", 12, y + 18);
-    boton(s, 180, y + 2, 132, 33, a.pagina ? txt("ANTERIOR", "PREVIOUS") : txt("MAS", "MORE"), false);
+    char p[8];
+    snprintf(p, sizeof p, "%d / %d", a.pagina + 1, PAGINAS);
+    s.drawString(p, 12, y + 18);
+    boton(s, 180, y + 2, 132, 33, a.pagina == PAGINAS - 1 ? txt("PRIMERA", "FIRST") : txt("MAS", "MORE"), false);
 }
 
 void dibujar_pasillo(LGFX_Sprite &s, const Rastro &r, const Ajustes &a, bool en_ajustes, uint32_t ms)
@@ -117,6 +148,8 @@ Boton boton_en(int x, int y, bool en_ajustes, int pagina)
 
 bool pulsar(Boton b, Ajustes &a, bool &en_ajustes)
 {
+    const bool seguro = a.borrando && b == RECORD;      // cualquier otro toque lo cancela
+    a.borrando = false;
     if (a.sigilo && (b == VOLUMEN || b == BRILLO || b == LED)) return false;    // en sigilo no se enciende nada sin querer
     switch (b) {
     case SIGILO:  a.sigilo = !a.sigilo; return true;
@@ -129,7 +162,12 @@ bool pulsar(Boton b, Ajustes &a, bool &en_ajustes)
     case FILTRO:  a.filtro = !a.filtro; return true;
     case LED:     a.led = (a.led + 1) % 4; return true;
     case AJUSTES: en_ajustes = true; a.pagina = 0; return false;
-    case PAGINA:  a.pagina = !a.pagina; return false;
+    case SENSIBILIDAD: a.sensibilidad = (a.sensibilidad + 1) % 3; return true;
+    case ALCANCE: a.alcance = (a.alcance + 1) % 4; return true;
+    case RECORD:
+        if (seguro) a.record = 0; else a.borrando = a.record > 0;
+        return seguro;
+    case PAGINA:  a.pagina = (a.pagina + 1) % PAGINAS; return false;
     case VOLVER:  en_ajustes = false; return false;
     default: return false;
     }

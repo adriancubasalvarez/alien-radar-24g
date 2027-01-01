@@ -5,7 +5,7 @@
 #include <LovyanGFX.hpp>
 #include "rastro.h"
 
-enum Boton { NINGUNO, SIGILO, AJUSTES, VOLUMEN, TONO, AVISO, ESTILO, BRILLO, FILTRO, LED, IDIOMA, BLUETOOTH, PAGINA, VOLVER };
+enum Boton { NINGUNO, SIGILO, AJUSTES, VOLUMEN, TONO, AVISO, ESTILO, BRILLO, FILTRO, LED, IDIOMA, BLUETOOTH, SENSIBILIDAD, ALCANCE, SESION, RECORD, PAGINA, VOLVER };
 static const int ESTILOS = 2;
 
 struct Ajustes {
@@ -16,6 +16,8 @@ struct Ajustes {
     int estilo = 0;
     int brillo = 1;             // 0 a 2
     bool filtro = true;         // oculta lo que se mueve sin cambiar de sitio
+    int sensibilidad = 1;       // 0 baja, 1 la de fábrica, 2 alta
+    int alcance = 3;            // 2, 3, 4 o 6 m
     int led = 1;                // luz de color: 0 (apagada) a 3
     bool sigilo = false;        // sin sonido y a oscuras; no cambia lo demás
 
@@ -23,6 +25,11 @@ struct Ajustes {
     int pagina = 0;             // de la pantalla de ajustes
     int bluetooth = -1;         // el del módulo: 1 encendido, 0 apagado, 2 cambiando, -1 no se sabe
 
+    int modulo = -1;            // sensibilidad y alcance: 1 confirmados, 2 cambiando, -1 sin confirmar
+    uint32_t ultima = 0, record = 0;    // minutos encendido: la vez anterior y la más larga
+    bool borrando = false;      // un toque más en el récord lo borra
+
+    float alcance_m() const { static const float M[4] = {2, 3, 4, 0}; return M[alcance]; }     // 0: todo
     float tono_desde() const { return tono * 0.5f; }
     int volumen_real() const { return sigilo ? 0 : volumen; }
     int brillo_real() const { static const int N[3] = {50, 170, 255}; return sigilo ? 8 : N[brillo]; }

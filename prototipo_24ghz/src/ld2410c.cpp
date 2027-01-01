@@ -102,3 +102,15 @@ size_t preparar_orden(uint8_t *salida, uint8_t orden, uint16_t valor)
     const uint8_t v[2] = {uint8_t(valor), uint8_t(valor >> 8)};
     return montar(salida, orden, v, 2);
 }
+
+size_t preparar_orden(uint8_t *salida, uint8_t orden, uint32_t a, uint32_t b, uint32_t c)
+{
+    const uint32_t valor[3] = {a, b, c};
+    uint8_t v[18];
+    for (int i = 0; i < 3; i++) {
+        v[i * 6] = uint8_t(i);
+        v[i * 6 + 1] = 0;
+        for (int j = 0; j < 4; j++) v[i * 6 + 2 + j] = uint8_t(valor[i] >> (8 * j));
+    }
+    return montar(salida, orden, v, sizeof v);
+}

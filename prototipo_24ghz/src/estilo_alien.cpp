@@ -286,7 +286,7 @@ static void traducir(LGFX_Sprite &s, const char *t, int x, int y, Rgb c, uint32_
 }
 
 /* Ocho runas, una por tramo de 0,75 m; se enciende la del tramo ocupado */
-static void regla(LGFX_Sprite &s, const Rastro &r, Rgb viva)
+static void regla(LGFX_Sprite &s, const Rastro &r, Rgb viva, int hace)
 {
     const int activa = r.brillo > 0 ? std::min(7, (int)(r.metros / PASO)) : -1;
     for (int i = 0; i < 8; i++) {
@@ -294,6 +294,9 @@ static void regla(LGFX_Sprite &s, const Rastro &r, Rgb viva)
         if (i == activa) {
             resplandor(s, x + 6, y + 6, 17, viva, 0.6f * r.brillo);
             runa(s, i, x, y, 12, color(mezcla({70, 120, 140}, {255, 255, 255}, r.brillo)));
+        } else if (hace >= 0 && i == std::min(7, (int)(r.ultimo / PASO))) {     // lo último que se movió
+            resplandor(s, x + 6, y + 6, 14, {90, 170, 190}, 0.35f);
+            runa(s, i, x, y, 12, color({150, 205, 215}));
         } else runa(s, i, x, y, 12, color({80, 145, 165}));
     }
     if (r.oculto() >= 0)                        // lo que oculta el filtro: un marco tenue
@@ -313,7 +316,8 @@ void dibujar_alien(LGFX_Sprite &s, const Rastro &r, uint32_t ms)
 
     tunel(s, r, viva, ms);
     if (r.brillo > 0) criatura(s, r, viva, ms);
-    regla(s, r, viva);
+    const int hace = r.hace(ms);
+    regla(s, r, viva, hace);
 
     s.setTextDatum(top_left);
     if (r.brillo > 0) {
@@ -329,4 +333,12 @@ void dibujar_alien(LGFX_Sprite &s, const Rastro &r, uint32_t ms)
     else if (r.brillo <= 0)
         traducir(s, r.estado == SIN_DATOS ? txt("SIN DATOS", "NO DATA") : r.filtro && r.fijo ? txt("FILTRADO", "FILTERED") : txt("SIN MOVIMIENTO", "NO MOTION"), 10, 30,
                  r.estado == SIN_DATOS ? Rgb{255, 120, 100} : Rgb{120, 215, 210}, ms);
+    if (hace >= 0) {
+        char m[12], t[48];
+        snprintf(m, sizeof m, "%.1f m", r.ultimo);
+        poner_coma(m);
+        snprintf(t, sizeof t, txt("Ultimo: %s, hace %d s", "Last: %s, %d s ago"), m, hace);
+        s.setFont(&fonts::DejaVu12);
+        contorno(s, t, 12, 60, color({165, 190, 200}));
+    }
 }
