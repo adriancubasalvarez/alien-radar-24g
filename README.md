@@ -31,6 +31,12 @@ Unplug the USB cable first. Use the connector marked **UART**, not I2C: that one
 
 ![Wiring](docs/img/cables-en.svg)
 
+## Optional: a small horn (still being tested)
+
+It plugs over the radar to focus the waves. **It is not measured yet**, and the legal limit for transmitted power is still to be checked: short indoor tests only. [How to build it](https://adriancubasalvarez.github.io/alien-radar-24g/install/) · [Aluminum template](docs/plantilla/aluminum-template.pdf) · [Files](carcasa_ld2410c/README.md)
+
+![The horn plugs over the radar](docs/img/esquema-bocina.jpg)
+
 ## Screens
 
 | Classic | Alien |

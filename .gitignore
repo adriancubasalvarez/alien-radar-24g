@@ -20,6 +20,7 @@
 !/docs/instalar/
 !/docs/img/
 !/docs/firmware/
+!/docs/plantilla/
 
 .pio/
 __pycache__/
@@ -27,11 +28,9 @@ __pycache__/
 /prototipo_24ghz/herramientas/
 /prototipo_24ghz/pruebas/salida/
 
-# Carcasa: la bocina está sin medir y no se publica todavía
+# Carcasa: solo los archivos para imprimir y editar
 /carcasa_ld2410c/*
 !/carcasa_ld2410c/README.md
 !/carcasa_ld2410c/imprimir/
 !/carcasa_ld2410c/stl/
 !/carcasa_ld2410c/step/
-*bocina*
-/carcasa_ld2410c/step/conjunto_completo.step

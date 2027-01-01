@@ -16,6 +16,10 @@ Cada pieza tiene el mismo nombre en `imprimir/` (3MF, para imprimir), `stl/` y `
 | `zocalo_radar` | Radar holder | Soporte del radar |
 | `cubierta_marco` | Frame that holds the radar | Marco que sujeta el radar |
 | `cubierta_marco_holgado` | Same frame, 0.4 mm looser: only if the first one squeezes the board | El mismo marco, 0,4 mm más holgado: solo si el primero aprieta la placa |
+| `bocina_radar` | Optional horn, still being tested | Bocina opcional, en pruebas |
+| `bocina_radar_imanes` | Same horn with room for two 5 × 2 mm magnets, not printed yet | La misma bocina con sitio para dos imanes de 5 × 2 mm, aún sin imprimir |
+| `tapa_bocina` | Cover for the horn | Tapa de la bocina |
+| `conjunto_completo` | STEP only: everything assembled | Solo STEP: todo montado |
 
 **Screws · Tornillos:** M3 for plastic, head up to 2.2 mm high · para plástico, cabeza de hasta 2,2 mm de alto.
 

@@ -31,6 +31,12 @@ Desenchufa antes el USB. Usa el conector marcado **UART**, no el I2C: ese no da 
 
 ![Conexiones](docs/img/cables-es.svg)
 
+## Opcional: una pequeña bocina (en pruebas)
+
+Se encaja sobre el radar para concentrar las ondas. **Aún no está medida** y falta comprobar el límite legal de potencia: solo pruebas cortas dentro de casa. [Cómo se hace](https://adriancubasalvarez.github.io/alien-radar-24g/instalar/) · [Plantilla de aluminio](docs/plantilla/plantilla-aluminio.pdf) · [Archivos](carcasa_ld2410c/README.md)
+
+![La bocina se encaja sobre el radar](docs/img/esquema-bocina.jpg)
+
 ## Pantallas
 
 | Clásico | Alien |
