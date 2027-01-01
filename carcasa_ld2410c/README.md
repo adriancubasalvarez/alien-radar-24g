@@ -28,6 +28,8 @@ Cada pieza tiene el mismo nombre en `imprimir/` (3MF, para imprimir), `stl/` y `
 
 **Tripod insert · Casquillo de trípode:** 3/8"-16 outside, 1/4"-20 inside, 7.5 mm long · 3/8"-16 por fuera, 1/4"-20 por dentro, 7,5 mm de largo.
 
+**Assembly guide · Guía de montaje (PDF):** [English](../docs/guia/assembly-guide.pdf) · [Español](../docs/guia/guia-de-montaje.pdf)
+
 **Status:** the case is printed and built, including the current frame. The single tab of the frame goes at the bottom, opposite the pins.
 **Estado:** la carcasa está impresa y montada. También el marco actual. Su pestaña única va abajo, en el lado contrario a los pines.
 

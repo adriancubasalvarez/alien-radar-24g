@@ -21,6 +21,7 @@
 !/docs/img/
 !/docs/firmware/
 !/docs/plantilla/
+!/docs/guia/
 
 .pio/
 __pycache__/
