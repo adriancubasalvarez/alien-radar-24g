@@ -67,6 +67,8 @@ No usa WiFi, no entra en tu red y no graba nada.
 
 Es gratis. Si te resulta útil, puedes [☕ invitarme a un café](https://buymeacoffee.com/adriancubas).
 
+Más proyectos en mi canal de YouTube: [@AdrianCubas1980](https://www.youtube.com/@AdrianCubas1980).
+
 ## Licencias
 
 - **Código:** GPL-3.0, ver [`LICENSE`](LICENSE).
