@@ -21,11 +21,11 @@ Es el paso intermedio entre [Fresnel Guard](https://github.com/adriancubasalvare
 | Pieza | Notas |
 |---|---|
 | Freenove FNK0104, versión «2.8 Inch IPS Touch» | El altavoz y el cable de 4 hilos vienen en el kit |
-| Hi-Link HLK-LD2410C | Con los pines ya soldados. La letra C importa. [Amazon España](https://link.amazon/B0f01hLg4) |
+| Hi-Link HLK-LD2410C | Con los pines ya soldados. La letra C importa. [Amazon EE. UU.](https://link.amazon/B01Q9lWr2) (paquete de 4, solo necesitas uno) · [Amazon España](https://link.amazon/B0f01hLg4) |
 | Cable USB-C de datos | |
 | Carcasa impresa en 3D | [Archivos, tornillos y casquillo de trípode](carcasa_ld2410c/README.md) |
 
-El enlace de Amazon es de afiliado. En calidad de Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables.
+Los enlaces de Amazon son de afiliado. En calidad de Afiliado de Amazon, obtengo ingresos por las compras adscritas que cumplen los requisitos aplicables.
 
 ## Conexiones
 
