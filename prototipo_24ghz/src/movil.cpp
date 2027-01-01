@@ -6,6 +6,8 @@
 
 extern const uint8_t PAGINA_INI[] asm("_binary_web_movil_html_start");
 extern const uint8_t PAGINA_FIN[] asm("_binary_web_movil_html_end");
+extern const uint8_t PING_INI[] asm("_binary_web_ping_mp3_start");
+extern const uint8_t PING_FIN[] asm("_binary_web_ping_mp3_end");
 
 static const uint32_t MUESTRAS = 9000;          // media hora, a 5 por segundo
 static httpd_handle_t servidor = nullptr;
@@ -19,6 +21,12 @@ static esp_err_t dar_pagina(httpd_req_t *r)
     httpd_resp_set_type(r, "text/html; charset=utf-8");
     httpd_resp_set_hdr(r, "Cache-Control", "no-store");
     return httpd_resp_send(r, (const char *)PAGINA_INI, PAGINA_FIN - PAGINA_INI);
+}
+
+static esp_err_t dar_ping(httpd_req_t *r)
+{
+    httpd_resp_set_type(r, "audio/mpeg");
+    return httpd_resp_send(r, (const char *)PING_INI, PING_FIN - PING_INI);
 }
 
 static uint32_t cuantas()
@@ -127,7 +135,7 @@ bool movil_encender(const char *clave)
     }
     const httpd_uri_t rutas[] = {
         {"/", HTTP_GET, dar_pagina, nullptr}, {"/estado", HTTP_GET, dar_estado, nullptr},
-        {"/datos.csv", HTTP_GET, dar_datos, nullptr}, {"/orden", HTTP_POST, recibir_orden, nullptr},
+        {"/datos.csv", HTTP_GET, dar_datos, nullptr}, {"/ping.mp3", HTTP_GET, dar_ping, nullptr}, {"/orden", HTTP_POST, recibir_orden, nullptr},
     };
     for (const auto &u : rutas) httpd_register_uri_handler(servidor, &u);
     return true;
