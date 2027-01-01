@@ -281,7 +281,7 @@ static void atender_movil(uint32_t ahora)
     static bool marca = false;
     OrdenMovil o;
     while (movil_orden(o)) {
-        if (o.que == 'p') marca = pasadas.marcar(ahora, mueve) || marca;
+        if (o.que == 'p') pasadas.tocar(ahora);
         else if (o.que == 'z') pasadas.cero();
         else if (o.que == 'b') { if (ajustes.bluetooth != 2 && ajustes.bluetooth != o.valor && !modulo.ocupado()) pedir_bluetooth(o.valor); }
         else {
@@ -291,7 +291,7 @@ static void atender_movil(uint32_t ahora)
             guardar_ajustes();
         }
     }
-    pasadas.avanzar(ahora, mueve);
+    if (pasadas.avanzar(ahora, mueve, rastro.estado != SIN_DATOS)) marca = true;
     static uint32_t t_muestra = 0, t_estado = 0;
     if (ahora - t_muestra >= 200) {
         t_muestra = ahora - t_muestra < 400 ? t_muestra + 200 : ahora;

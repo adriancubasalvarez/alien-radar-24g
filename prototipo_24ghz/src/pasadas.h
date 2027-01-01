@@ -3,38 +3,54 @@
 #pragma once
 #include <cstdint>
 
+/* Una serie de 10 con un solo toque. Antes de cada pasada espera a que no se mueva
+ * nada, para que el gesto de tocar la pantalla no cuente; entonces avisa y mide. */
 class Pasadas {
 public:
     static const uint32_t VENTANA = 10000;      // ms para detectar una pasada; después, fallada
-    /* Con algo ya moviéndose no se puede saber qué se detecta: no se apunta */
-    bool marcar(uint32_t ms, bool mueve)
+    static const uint32_t CALMA = 2000;         // ms sin movimiento antes de avisar
+    static const int SERIE = 10;
+    enum Fase { PARADA, QUIETO, PASA };
+
+    /* Empieza la serie, o la para. Lo ya contado se conserva, salvo que estuviera completa */
+    void tocar(uint32_t ms)
     {
-        if (esperando || mueve) return false;
-        esperando = true;
-        desde = ms;
-        return true;
+        if (fase != PARADA) { fase = PARADA; return; }
+        if (total >= SERIE) cero();
+        esperar(ms);
     }
-    void avanzar(uint32_t ms, bool mueve)
+    /* Devuelve true en el momento de avisar «pasa» */
+    bool avanzar(uint32_t ms, bool mueve, bool datos)
     {
-        if (!esperando) return;
+        if (fase == PARADA) return false;
+        if (!datos) { esperar(ms); return false; }      // sin radar no se puede dar por fallada
+        if (fase == QUIETO) {
+            if (mueve) desde = ms;
+            if (ms - desde < CALMA) return false;
+            fase = PASA;
+            desde = ms;
+            return true;
+        }
         if (mueve) { bien++; suma += ms - desde; ultima = (int)(ms - desde); }
         else if (ms - desde >= VENTANA) ultima = -1;
-        else return;
-        total++;
-        esperando = false;
+        else return false;
+        if (++total >= SERIE) fase = PARADA;
+        else esperar(ms);
+        return false;
     }
     void cero() { *this = Pasadas(); }
     int media() const { return bien ? (int)(suma / bien) : 0; }      // ms
 
     int total = 0, bien = 0;
     int ultima = -2;                            // ms que tardó; -1 no detectada, -2 ninguna todavía
-    bool esperando = false;
+    Fase fase = PARADA;
 private:
+    void esperar(uint32_t ms) { fase = QUIETO; desde = ms; }
     uint32_t desde = 0, suma = 0;
 };
 
 struct Muestra {
-    enum { MUEVE = 1, CRUDO = 2, MARCA = 4 };   // en pantalla, según el módulo, y «paso ahora»
+    enum { MUEVE = 1, CRUDO = 2, MARCA = 4 };   // en pantalla, según el módulo, y aviso de «pasa»
     uint32_t ms;
     uint16_t cm;                                // lo que da el módulo
     uint8_t eco, avisos, sensibilidad, alcance;

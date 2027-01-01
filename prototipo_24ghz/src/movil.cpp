@@ -8,6 +8,8 @@ extern const uint8_t PAGINA_INI[] asm("_binary_web_movil_html_start");
 extern const uint8_t PAGINA_FIN[] asm("_binary_web_movil_html_end");
 extern const uint8_t PING_INI[] asm("_binary_web_ping_mp3_start");
 extern const uint8_t PING_FIN[] asm("_binary_web_ping_mp3_end");
+extern const uint8_t PASA_INI[] asm("_binary_web_pasa_mp3_start");
+extern const uint8_t PASA_FIN[] asm("_binary_web_pasa_mp3_end");
 
 static const uint32_t MUESTRAS = 9000;          // media hora, a 5 por segundo
 static httpd_handle_t servidor = nullptr;
@@ -27,6 +29,12 @@ static esp_err_t dar_ping(httpd_req_t *r)
 {
     httpd_resp_set_type(r, "audio/mpeg");
     return httpd_resp_send(r, (const char *)PING_INI, PING_FIN - PING_INI);
+}
+
+static esp_err_t dar_pasa(httpd_req_t *r)
+{
+    httpd_resp_set_type(r, "audio/mpeg");
+    return httpd_resp_send(r, (const char *)PASA_INI, PASA_FIN - PASA_INI);
 }
 
 static uint32_t cuantas()
@@ -61,7 +69,7 @@ static esp_err_t dar_estado(httpd_req_t *r)
     int k = snprintf(t, sizeof t, "{\"e\":%d,\"m\":%.2f,\"d\":%d,\"h\":%d,\"u\":%.2f,\"f\":%d,\"s\":%d,\"a\":%d,\"mod\":%d,\"bt\":%d,\"en\":%d,"
                      "\"p\":{\"n\":%d,\"ok\":%d,\"t\":%d,\"u\":%d,\"w\":%d},\"n\":%lu,\"x\":[",
                      e.estado, e.metros, e.tendencia, e.hace, e.ultimo, e.fijo, e.sensibilidad, e.alcance, e.modulo, e.bluetooth, e.ingles,
-                     e.pasadas.total, e.pasadas.bien, e.pasadas.media(), e.pasadas.ultima, e.pasadas.esperando, (unsigned long)fin);
+                     e.pasadas.total, e.pasadas.bien, e.pasadas.media(), e.pasadas.ultima, e.pasadas.fase, (unsigned long)fin);
     Muestra m;
     for (uint32_t i = n; i < fin && k < (int)sizeof t - 16; i++)      // cm si se ve movimiento; +10000 si es una marca
         k += snprintf(t + k, sizeof t - k, "%s%d", i == n ? "" : ",", leer(i, m) ? (m.avisos & Muestra::MUEVE ? m.cm : 0) + (m.avisos & Muestra::MARCA ? 10000 : 0) : 0);
@@ -135,7 +143,7 @@ bool movil_encender(const char *clave)
     }
     const httpd_uri_t rutas[] = {
         {"/", HTTP_GET, dar_pagina, nullptr}, {"/estado", HTTP_GET, dar_estado, nullptr},
-        {"/datos.csv", HTTP_GET, dar_datos, nullptr}, {"/ping.mp3", HTTP_GET, dar_ping, nullptr}, {"/orden", HTTP_POST, recibir_orden, nullptr},
+        {"/datos.csv", HTTP_GET, dar_datos, nullptr}, {"/ping.mp3", HTTP_GET, dar_ping, nullptr}, {"/pasa.mp3", HTTP_GET, dar_pasa, nullptr}, {"/orden", HTTP_POST, recibir_orden, nullptr},
     };
     for (const auto &u : rutas) httpd_register_uri_handler(servidor, &u);
     return true;

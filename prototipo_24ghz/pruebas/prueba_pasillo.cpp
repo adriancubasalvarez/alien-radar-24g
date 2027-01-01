@@ -171,15 +171,26 @@ int main()
     }
     {   // pasadas contadas desde el móvil
         Pasadas p;
-        COMPROBAR(p.ultima == -2 && !p.marcar(0, true) && !p.esperando);    // con algo moviéndose no vale
-        COMPROBAR(p.marcar(1000, false) && !p.marcar(1100, false));
-        p.avanzar(1500, false); COMPROBAR(p.esperando && p.total == 0);
-        p.avanzar(1900, true); COMPROBAR(!p.esperando && p.total == 1 && p.bien == 1 && p.ultima == 900);
-        p.avanzar(2000, true); COMPROBAR(p.total == 1);
-        p.marcar(0xFFFFFF00u, false); p.avanzar(0x100, false); COMPROBAR(p.esperando);      // el reloj da la vuelta
-        p.avanzar(10000, false); COMPROBAR(p.total == 2 && p.bien == 1 && p.ultima == -1 && p.media() == 900);
-        p.marcar(20000, false); p.avanzar(20300, true); COMPROBAR(p.bien == 2 && p.media() == 600);
-        p.cero(); COMPROBAR(p.total == 0 && p.media() == 0);
+        COMPROBAR(!p.avanzar(0, true, true) && p.total == 0);                // sin tocar no cuenta nada
+        p.tocar(1000); COMPROBAR(p.fase == Pasadas::QUIETO);
+        COMPROBAR(!p.avanzar(1500, true, true) && !p.avanzar(3400, false, true) && p.total == 0);    // el gesto de tocar no cuenta
+        COMPROBAR(p.avanzar(3500, false, true) && p.fase == Pasadas::PASA);
+        COMPROBAR(!p.avanzar(3600, false, true) && p.total == 0);
+        p.avanzar(4400, true, true); COMPROBAR(p.total == 1 && p.bien == 1 && p.ultima == 900 && p.fase == Pasadas::QUIETO);
+        p.avanzar(6000, true, true); COMPROBAR(p.total == 1);                 // sigue andando: es la misma
+        COMPROBAR(p.avanzar(8000, false, true));
+        p.avanzar(17999, false, true); COMPROBAR(p.total == 1);
+        p.avanzar(18000, false, true); COMPROBAR(p.total == 2 && p.bien == 1 && p.ultima == -1 && p.media() == 900);
+        COMPROBAR(p.avanzar(20000, false, true)); p.avanzar(20100, false, false);
+        COMPROBAR(p.total == 2 && p.fase == Pasadas::QUIETO);                 // se va el radar: se repite
+        p.tocar(21000); COMPROBAR(p.fase == Pasadas::PARADA && p.total == 2);
+        uint32_t t = 0xFFFFF000u;                                             // y el reloj da la vuelta
+        p.tocar(t);
+        for (int i = 0; i < 8; i++) { t += 2000; COMPROBAR(p.avanzar(t, false, true)); t += 300; p.avanzar(t, true, true); }
+        COMPROBAR(p.total == 10 && p.bien == 9 && p.fase == Pasadas::PARADA && p.media() == (900 + 8 * 300) / 9);
+        COMPROBAR(!p.avanzar(t + 5000, true, true) && p.total == 10);
+        p.tocar(t); COMPROBAR(p.total == 0 && p.fase == Pasadas::QUIETO);     // otra serie
+        p.cero(); COMPROBAR(p.total == 0 && p.media() == 0 && p.fase == Pasadas::PARADA);
         Registro g; Muestra memoria[5], m;
         g.anadir({}); COMPROBAR(g.total == 0 && !g.leer(0, m));
         g.usar(memoria, 5);

@@ -11,7 +11,7 @@ struct EstadoMovil {
     bool fijo, ingles;
     Pasadas pasadas;
 };
-/* s0-2 sensibilidad, a0-3 alcance, b0-1 Bluetooth, p paso ahora, z poner a cero */
+/* s0-2 sensibilidad, a0-3 alcance, b0-1 Bluetooth, p empezar o parar la serie, z poner a cero */
 struct OrdenMovil { char que; uint8_t valor; };
 
 #define MOVIL_RED "AlienRadar"
