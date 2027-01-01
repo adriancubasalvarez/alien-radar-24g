@@ -12,7 +12,7 @@ Point it at a door: it tells you when something moves on the other side, and how
 
 **How does it work?** [The physics, in plain words](PHYSICS.md).
 
-> **Status: built and working.** It detects movement behind the one indoor door I have tried (wooden frame, plastic-like panel). Plasterboard and brick are not tested, and I have not counted how often it misses.
+> **Status: built and working.** Tested with two indoor doors: one has a wooden frame with a plastic-like panel, the other is wood. Behind the wooden one, closed, it caught the three passes I timed: too few to promise anything. With that door half-open, at an angle, it missed me for about 17 seconds. I have not tried plasterboard or brick yet. Metal stops it.
 
 It is the step between [Fresnel Guard](https://github.com/adriancubasalvarez/fresnel-guard), which needs a board on each side, and the 360° radar I am planning.
 
@@ -49,6 +49,7 @@ It plugs over the radar to focus the waves. **It is not measured yet**, and the 
 - **Stealth:** no sound and a dimmed screen.
 - **Last movement:** when everything stops, it stays dim for a minute, with the distance and how long ago it was.
 - **Settings:** language (English by default, or Spanish), sound, steady tone when very close, start alert, colour light, filter, brightness and the radar module's own Bluetooth.
+- **See on phone:** the Freenove makes its own Wi-Fi, with a password. Scan the two codes to see the distance live, count passes, change the sensitivity and range, and download the data. Always off when it starts. Tested with an Android tablet.
 - **Radar module Bluetooth:** it is separate from the Freenove and comes turned on. Anyone nearby with the manufacturer's app, HLKRadarTool ([Android](https://play.google.com/store/apps/details?id=com.hlk.hlkradartool) · [iPhone](https://apps.apple.com/app/hlkradartool/id1638651152)), can connect and change its settings. You do not need it: I recommend turning it off in Settings. I have not tried the app with this device.
 - **Filter:** hides what keeps moving in the same spot, such as a fan.
 - **Sensitivity and range:** Low, Normal or High, and 2, 3, 4 or 6 m. The module remembers them. Normal and 6 m are the factory values.
@@ -58,7 +59,7 @@ It plugs over the radar to focus the waves. **It is not measured yet**, and the 
 
 It gives a distance: not a direction, not how many people, and not who. It only shows movement: if someone freezes, it goes quiet, so quiet does not mean nobody is there. A pet, a curtain or a fan can trigger it. If the waves bounce back, it can pick up your own movement. It is a notice, **not a security alarm**. Use it in your own home and tell the people you live with.
 
-It does not use Wi-Fi, join your network or record anything.
+Its own Wi-Fi is off unless you turn it on. It never joins your network, and it records no sound or video.
 
 ## Build it with PlatformIO
 

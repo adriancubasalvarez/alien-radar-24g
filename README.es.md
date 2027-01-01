@@ -12,7 +12,7 @@ Apúntalo a una puerta: te avisa cuando algo se mueve al otro lado y a qué dist
 
 **¿Cómo funciona?** [La física, en palabras sencillas](FUNDAMENTOS.md).
 
-> **Estado: montado y funcionando.** Detecta movimiento detrás de la única puerta de interior que he probado (marco de madera y un panel que parece de plástico). No he probado pladur ni ladrillo, ni he contado cuántas veces falla.
+> **Estado: montado y funcionando.** Probado con dos puertas de interior: una con marco de madera y un panel que parece de plástico, y otra de madera. Detrás de la de madera, cerrada, detectó las tres pasadas que cronometré: muy pocas para prometer nada. Con esa puerta entornada, en ángulo, dejó de verme unos 17 segundos. Aún no he probado pladur ni ladrillo. El metal lo bloquea.
 
 Es el paso intermedio entre [Fresnel Guard](https://github.com/adriancubasalvarez/fresnel-guard), que necesita una placa a cada lado, y el radar de 360° que estoy planeando.
 
@@ -49,6 +49,7 @@ Se encaja sobre el radar para concentrar las ondas. **Aún no está medida** y f
 - **Sigilo:** sin sonido y con la pantalla oscurecida.
 - **Último movimiento:** si todo se para, queda en tenue durante un minuto, con la distancia y el tiempo que ha pasado.
 - **Ajustes:** idioma (arranca en inglés), sonido, tono continuo cuando está muy cerca, aviso inicial, luz de color, filtro, brillo y el Bluetooth propio del módulo.
+- **Ver en móvil:** la Freenove crea su propia red WiFi, con contraseña. Escanea los dos códigos para ver la distancia en directo, contar pasadas, cambiar la sensibilidad y el alcance, y descargar los datos. Siempre arranca apagado. Probado con una tablet Android.
 - **Bluetooth del módulo radar:** va aparte de la Freenove y viene encendido. Quien esté cerca y tenga la app del fabricante, HLKRadarTool ([Android](https://play.google.com/store/apps/details?id=com.hlk.hlkradartool) · [iPhone](https://apps.apple.com/app/hlkradartool/id1638651152)), puede conectarse y cambiar sus ajustes. No lo necesitas: recomiendo apagarlo en Ajustes. No he probado la app con este aparato.
 - **Filtro:** oculta lo que se mueve siempre en el mismo sitio, como un ventilador.
 - **Sensibilidad y alcance:** Baja, Normal o Alta, y 2, 3, 4 o 6 m. El módulo los recuerda. Normal y 6 m son los valores de fábrica.
@@ -58,7 +59,7 @@ Se encaja sobre el radar para concentrar las ondas. **Aún no está medida** y f
 
 Da una distancia: ni la dirección, ni cuántos son, ni quién. Solo muestra lo que se mueve: si alguien se queda congelado, se calla, así que el silencio no significa que no haya nadie. Puede activarlo una mascota, una cortina o un ventilador. Si las ondas rebotan, puede detectar tus propios movimientos. Es un aviso, **no una alarma de seguridad**. Úsalo en tu casa y avisa a quienes viven contigo.
 
-No usa WiFi, no entra en tu red y no graba nada.
+Su WiFi propio está apagado salvo que lo enciendas. No entra en tu red y no graba sonido ni vídeo.
 
 ## Compilarlo con PlatformIO
 
