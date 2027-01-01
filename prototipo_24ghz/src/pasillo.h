@@ -5,8 +5,9 @@
 #include <LovyanGFX.hpp>
 #include "rastro.h"
 
-enum Boton { NINGUNO, SIGILO, AJUSTES, VOLUMEN, TONO, AVISO, ESTILO, BRILLO, FILTRO, LED, IDIOMA, BLUETOOTH, SENSIBILIDAD, ALCANCE, SESION, RECORD, PAGINA, VOLVER };
+enum Boton { NINGUNO, SIGILO, AJUSTES, VOLUMEN, TONO, AVISO, ESTILO, BRILLO, FILTRO, LED, IDIOMA, BLUETOOTH, SENSIBILIDAD, ALCANCE, SESION, RECORD, MOVIL, APAGAR_MOVIL, PAGINA, VOLVER };
 static const int ESTILOS = 2;
+static const int PAGINA_MOVIL = 4;       // la del código QR; no sale con MAS
 
 struct Ajustes {
     bool ingles = true;         // arranca en inglés
@@ -27,6 +28,10 @@ struct Ajustes {
 
     int modulo = -1;            // sensibilidad y alcance: 1 confirmados, 2 cambiando, -1 sin confirmar
     uint32_t ultima = 0, record = 0;    // minutos encendido: la vez anterior y la más larga
+    bool quiere_movil = false;  // red WiFi para ver el radar en el móvil; siempre arranca apagada
+    int movil = 0;              // 1 encendida, 0 apagada, -1 no ha podido
+    int conectados = 0;
+    char clave[10] = "";        // contraseña de la red, distinta en cada placa
     bool borrando = false;      // un toque más en el récord lo borra
 
     float alcance_m() const { static const float M[4] = {2, 3, 4, 0}; return M[alcance]; }     // 0: todo

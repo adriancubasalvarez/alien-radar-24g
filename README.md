@@ -49,6 +49,7 @@ It plugs over the radar to focus the waves. **It is not measured yet**, and the 
 - **Stealth:** no sound and a dimmed screen.
 - **Last movement:** when everything stops, it stays dim for a minute, with the distance and how long ago it was.
 - **Settings:** language (English by default, or Spanish), sound, steady tone when very close, start alert, colour light, filter, brightness and the radar module's own Bluetooth.
+- **Radar module Bluetooth:** it is separate from the Freenove and comes turned on. Anyone nearby with the manufacturer's app, HLKRadarTool ([Android](https://play.google.com/store/apps/details?id=com.hlk.hlkradartool) · [iPhone](https://apps.apple.com/app/hlkradartool/id1638651152)), can connect and change its settings. You do not need it: I recommend turning it off in Settings. I have not tried the app with this device.
 - **Filter:** hides what keeps moving in the same spot, such as a fan.
 - **Sensitivity and range:** Low, Normal or High, and 2, 3, 4 or 6 m. The module remembers them. Normal and 6 m are the factory values.
 - **Last session and longest:** how long it stayed on. Handy to find out how long a power bank lasts.

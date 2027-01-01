@@ -1,17 +1,18 @@
 /** El pasillo: radar de presencia (LD2410C) en la Freenove FNK0104.
- *  Del módulo solo cambia su Bluetooth, si se pide en Ajustes, y su sensibilidad y alcance, si no son los de Ajustes. El WiFi y el Bluetooth de la placa no se usan.
+ *  Del módulo solo cambia su Bluetooth, si se pide en Ajustes, y su sensibilidad y alcance, si no son los de Ajustes. El WiFi de la placa solo se enciende desde Ajustes, para verlo en el móvil; su Bluetooth no se usa.
  *
  *  Por USB:  D,ms,estado,mov_cm,mov_energia,quieto_cm,quieto_energia,deteccion_cm
  *            E,ms,buenas,danadas,sueltos,hueco_max_ms       (cada 5 s)
  *            I,texto                                         (información)
  *  Teclas: ? lee versión y ajustes del módulo, s sigilo, e estilo, a abre y cierra Ajustes, f filtro, l luz, i idioma, b Bluetooth del módulo,
- *          n sensibilidad, m alcance. */
+ *          n sensibilidad, m alcance, w WiFi para el móvil. */
 #include <Arduino.h>
 #include <Preferences.h>
 #include <Wire.h>
 #include "ld2410c.h"
 #include "luz.h"
 #include "modulo.h"
+#include "movil.h"
 #include "pasillo.h"
 #include "rastro.h"
 #include "sonido.h"
@@ -228,6 +229,86 @@ static void apuntar_sesion()
     guardado.putUInt("sesion", minutos);
 }
 
+static void guardar_ajustes()
+{
+    guardado.putBool("ingles", ajustes.ingles);
+    guardado.putInt("volumen", ajustes.volumen);
+    guardado.putInt("tono", ajustes.tono);
+    guardado.putBool("aviso", ajustes.aviso);
+    guardado.putInt("estilo", ajustes.estilo);
+    guardado.putInt("brillo", ajustes.brillo);
+    guardado.putBool("filtro", ajustes.filtro);
+    guardado.putInt("led", ajustes.led);
+    guardado.putInt("sensib", ajustes.sensibilidad);
+    guardado.putInt("alcance", ajustes.alcance);
+    guardado.putBool("sigilo", ajustes.sigilo);
+}
+
+/* Una contraseña al azar por placa, sin letras que se confundan. Se crea una vez */
+static void leer_clave()
+{
+    static const char LETRAS[] = "abcdefghjkmnpqrstuvwxyz23456789";
+    if (guardado.isKey("clave") && guardado.getString("clave", ajustes.clave, sizeof ajustes.clave) == 10) return;
+    for (int i = 0; i < 9; i++) ajustes.clave[i] = i == 4 ? '-' : LETRAS[esp_random() % (sizeof LETRAS - 1)];
+    ajustes.clave[9] = 0;
+    guardado.putString("clave", ajustes.clave);
+}
+
+static Pasadas pasadas;
+
+static void atender_movil(uint32_t ahora)
+{
+    if (ajustes.quiere_movil != (ajustes.movil == 1)) {
+        static uint32_t dibujado = 0;
+        if (ajustes.quiere_movil && !dibujado) { dibujado = ahora; return; }
+        if (ajustes.quiere_movil && ahora - dibujado < 120) return;     // que dé tiempo a ver «Encendiendo»
+        dibujado = 0;
+        if (ajustes.quiere_movil) {
+            leer_clave();                      // aquí, para que el azar ya sea bueno
+            pasadas.cero();
+            ajustes.movil = movil_encender(ajustes.clave) ? 1 : -1;
+            ajustes.quiere_movil = ajustes.movil == 1;
+        } else {
+            movil_apagar();
+            ajustes.movil = 0;
+        }
+        ultima_ms = 0;                         // esta pausa no cuenta como pérdida
+        hueco_max = 0;
+        decir("I,wifi %d, memoria libre %lu\n", ajustes.movil, (unsigned long)ESP.getFreeHeap());
+    }
+    if (ajustes.movil != 1) return;
+    const bool mueve = rastro.estado == MOVIMIENTO;
+    static bool marca = false;
+    OrdenMovil o;
+    while (movil_orden(o)) {
+        if (o.que == 'p') marca = pasadas.marcar(ahora, mueve) || marca;
+        else if (o.que == 'z') pasadas.cero();
+        else if (o.que == 'b') { if (ajustes.bluetooth != 2 && ajustes.bluetooth != o.valor && !modulo.ocupado()) pedir_bluetooth(o.valor); }
+        else {
+            (o.que == 's' ? ajustes.sensibilidad : ajustes.alcance) = o.valor;
+            aplicar();
+            modulo.pedir(ajustes.sensibilidad, ajustes.alcance, ahora);
+            guardar_ajustes();
+        }
+    }
+    pasadas.avanzar(ahora, mueve);
+    static uint32_t t_muestra = 0, t_estado = 0;
+    if (ahora - t_muestra >= 200) {
+        t_muestra = ahora - t_muestra < 400 ? t_muestra + 200 : ahora;
+        const Medida &m = lector.medida;
+        const bool datos = rastro.estado != SIN_DATOS, crudo = datos && (m.estado & 1);
+        movil_muestra({ahora, (uint16_t)(crudo ? m.mov_cm : mueve ? lroundf(rastro.metros * 100) : 0), (uint8_t)(crudo ? m.mov_energia : 0),
+                       (uint8_t)((mueve ? Muestra::MUEVE : 0) | (crudo ? Muestra::CRUDO : 0) | (marca ? Muestra::MARCA : 0)), (uint8_t)ajustes.sensibilidad, (uint8_t)ajustes.alcance});
+        marca = false;
+    }
+    if (ahora - t_estado >= 50) {
+        t_estado = ahora;
+        ajustes.conectados = movil_conectados();
+        movil_estado({ahora, rastro.estado, rastro.tendencia, rastro.hace(ahora), ajustes.sensibilidad, ajustes.alcance, ajustes.modulo, ajustes.bluetooth,
+                      rastro.metros, rastro.ultimo, rastro.oculto() >= 0, ajustes.ingles, pasadas});
+    }
+}
+
 static void accionar(Boton b)
 {
     if (b == BLUETOOTH && modulo.ocupado()) return;
@@ -241,17 +322,7 @@ static void accionar(Boton b)
     if (b == RECORD) guardado.putUInt("record", ajustes.record);
     if (b == VOLUMEN) sonido_ping(1, 1);           // muestra cómo suena
     if (b == AVISO && ajustes.aviso) sonido_aparece(1);
-    guardado.putBool("ingles", ajustes.ingles);
-    guardado.putInt("volumen", ajustes.volumen);
-    guardado.putInt("tono", ajustes.tono);
-    guardado.putBool("aviso", ajustes.aviso);
-    guardado.putInt("estilo", ajustes.estilo);
-    guardado.putInt("brillo", ajustes.brillo);
-    guardado.putBool("filtro", ajustes.filtro);
-    guardado.putInt("led", ajustes.led);
-    guardado.putInt("sensib", ajustes.sensibilidad);
-    guardado.putInt("alcance", ajustes.alcance);
-    guardado.putBool("sigilo", ajustes.sigilo);
+    guardar_ajustes();
 }
 
 static void leer_ajustes()
@@ -370,6 +441,7 @@ void loop()
     atender_bluetooth(ahora);
     atender_modulo(ahora);
     apuntar_sesion();
+    atender_movil(ahora);
     if (ahora - t_dedo >= 40) { t_dedo = ahora; atender_dedo(); }
     if (Serial.available()) switch (Serial.read()) {
     case '?': if (paso_bt < 0 && !modulo.ocupado()) preguntar(); break;
@@ -379,6 +451,7 @@ void loop()
     case 'f': accionar(FILTRO); break;
     case 'n': accionar(SENSIBILIDAD); break;
     case 'm': accionar(ALCANCE); break;
+    case 'w': ajustes.quiere_movil = !ajustes.quiere_movil; break;
     case 'l': accionar(LED); break;
     case 'e': accionar(ESTILO); break;
     case 'a': accionar(en_ajustes ? VOLVER : AJUSTES); break;

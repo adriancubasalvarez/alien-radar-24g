@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <string>
 #include "../src/luz.h"
+#include "../src/pasadas.h"
 
 static int fallos = 0;
 #define COMPROBAR(x) do { if (!(x)) { printf("FALLO linea %d: %s\n", __LINE__, #x); fallos++; } } while (0)
@@ -168,6 +169,23 @@ int main()
         correr(r, t, 3, 1, 3, 3); COMPROBAR(r.brillo == 0);
         r.alcance = 0; correr(r, t, 2, 1, 5, 5); COMPROBAR(r.estado == MOVIMIENTO);
     }
+    {   // pasadas contadas desde el móvil
+        Pasadas p;
+        COMPROBAR(p.ultima == -2 && !p.marcar(0, true) && !p.esperando);    // con algo moviéndose no vale
+        COMPROBAR(p.marcar(1000, false) && !p.marcar(1100, false));
+        p.avanzar(1500, false); COMPROBAR(p.esperando && p.total == 0);
+        p.avanzar(1900, true); COMPROBAR(!p.esperando && p.total == 1 && p.bien == 1 && p.ultima == 900);
+        p.avanzar(2000, true); COMPROBAR(p.total == 1);
+        p.marcar(0xFFFFFF00u, false); p.avanzar(0x100, false); COMPROBAR(p.esperando);      // el reloj da la vuelta
+        p.avanzar(10000, false); COMPROBAR(p.total == 2 && p.bien == 1 && p.ultima == -1 && p.media() == 900);
+        p.marcar(20000, false); p.avanzar(20300, true); COMPROBAR(p.bien == 2 && p.media() == 600);
+        p.cero(); COMPROBAR(p.total == 0 && p.media() == 0);
+        Registro g; Muestra memoria[5], m;
+        g.anadir({}); COMPROBAR(g.total == 0 && !g.leer(0, m));
+        g.usar(memoria, 5);
+        for (uint32_t i = 0; i < 12; i++) { Muestra q = {}; q.ms = i; g.anadir(q); }
+        COMPROBAR(g.total == 12 && g.primera() == 7 && !g.leer(6, m) && !g.leer(12, m) && g.leer(7, m) && m.ms == 7 && g.leer(11, m) && m.ms == 11);
+    }
     {   // luz
         Rastro r; Ajustes a; a.led = 3; uint32_t t = 3000;
         r.avanzar(t);
@@ -252,6 +270,21 @@ int main()
         pulsar(SESION, a, en); COMPROBAR(!a.borrando);      // otro toque lo cancela
         COMPROBAR(!pulsar(RECORD, a, en) && a.record == 462 && pulsar(RECORD, a, en) && a.record == 0 && !a.borrando);
         COMPROBAR(!pulsar(RECORD, a, en) && !a.borrando);   // nada que borrar
+        pulsar(PAGINA, a, en); COMPROBAR(a.pagina == 3 && boton_en(240, 54, true, 3) == MOVIL && boton_en(240, 95, true, 3) == NINGUNO);
+        for (int i = 0; i < 2; i++) {
+            const std::string n = i ? "es_movil" : "movil";
+            a.ingles = !i; a.pagina = 3; a.movil = 0; a.conectados = 0; snprintf(a.clave, sizeof a.clave, "abcd-2345");
+            dibujar_pasillo(s, r, a, en, 5000); guardar(s, n + "0");
+            COMPROBAR(!pulsar(MOVIL, a, en) && a.quiere_movil && a.pagina == PAGINA_MOVIL && en);
+            dibujar_pasillo(s, r, a, en, 5000); guardar(s, n + "1");
+            a.movil = 1; dibujar_pasillo(s, r, a, en, 5000); guardar(s, n + "2");
+            a.conectados = 1; dibujar_pasillo(s, r, a, en, 5000); guardar(s, n + "3");
+            a.movil = -1; dibujar_pasillo(s, r, a, en, 5000); guardar(s, n + "4");
+        }
+        COMPROBAR(boton_en(260, 15, true, PAGINA_MOVIL) == VOLVER && boton_en(250, 190, true, PAGINA_MOVIL) == APAGAR_MOVIL && boton_en(90, 120, true, PAGINA_MOVIL) == NINGUNO);
+        a.movil = 1; dibujar_pasillo(s, r, a, false, 9000); guardar(s, "movil_punto");
+        pulsar(APAGAR_MOVIL, a, en); COMPROBAR(!a.quiere_movil && a.pagina == 3 && en);
+        a.ingles = true; a.movil = 0;
         pulsar(PAGINA, a, en); COMPROBAR(a.pagina == 0);
         pulsar(PAGINA, a, en); pulsar(VOLVER, a, en); pulsar(AJUSTES, a, en); COMPROBAR(a.pagina == 0 && en);
         dibujar_pasillo(s, r, a, en, 5000); guardar(s, "ajustes");
