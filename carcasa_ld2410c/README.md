@@ -28,8 +28,8 @@ Cada pieza tiene el mismo nombre en `imprimir/` (3MF, para imprimir), `stl/` y `
 
 **Tripod insert · Casquillo de trípode:** 3/8"-16 outside, 1/4"-20 inside, 7.5 mm long · 3/8"-16 por fuera, 1/4"-20 por dentro, 7,5 mm de largo.
 
-**Status:** the case is printed and built. The current frame is a correction that is not printed yet.
-**Estado:** la carcasa está impresa y montada. El marco actual es una corrección que aún no está impresa.
+**Status:** the case is printed and built, including the current frame. The single tab of the frame goes at the bottom, opposite the pins.
+**Estado:** la carcasa está impresa y montada. También el marco actual. Su pestaña única va abajo, en el lado contrario a los pines.
 
 The front and the back cover come from my [Fresnel Guard](https://github.com/adriancubasalvarez/fresnel-guard) case.
 El frontal y la tapa parten de mi carcasa de [Fresnel Guard](https://github.com/adriancubasalvarez/fresnel-guard).
